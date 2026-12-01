@@ -1,0 +1,12 @@
+{
+  "title": "<working title>",
+  "spec": {"width": 720, "height": 1280, "fps": 30, "clip_seconds": 5},
+  "shots": [
+    {
+      "id": "01",
+      "frame_prompt": "<shot type>, <subject>, <setting>, <lighting>, vibrant saturated colors, shallow depth of field, high detail, <mood>. No text, no logos.",
+      "motion_prompt": "<subject action>, <camera move>, smooth motion, shallow depth of field. No text, no logos.",
+      "duration": 5
+    }
+  ]
+}
