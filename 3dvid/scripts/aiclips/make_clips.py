@@ -17,7 +17,7 @@ shots.txt: one shot per line, "id | prompt | motion". Example:
 Spaces change their APIs. The script reads each Space's view_api() and fills
 parameters by name, so a renamed endpoint only needs --flux-space/--wan-space.
 """
-import argparse, os, shutil, sys, time
+import argparse, os, re, shutil, sys, time
 from pathlib import Path
 
 STYLE = ("smooth motion, vibrant saturated colors, shallow depth of field, "
@@ -78,6 +78,8 @@ def read_shots(path):
             continue
         parts = [p.strip() for p in line.split("|")]
         sid, prompt = parts[0], parts[1]
+        if not re.fullmatch(r"\d{1,3}", sid):
+            raise SystemExit(f"bad shot id {sid!r}: use digits only, e.g. 01")
         motion = parts[2] if len(parts) > 2 else "slow camera push-in"
         shots.append((sid, prompt, motion))
     return shots
