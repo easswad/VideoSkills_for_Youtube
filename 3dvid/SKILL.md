@@ -1,6 +1,6 @@
 ---
 name: 3dvid
-description: End-to-end vertical 3D cartoon story short, from trending true-story topic to script, free UK voice, three.js/Remotion world, original score and SFX, sticker captions, 2K render, cover, and YouTube upload into the Shorts playlist with a subscribe link.
+description: End-to-end vertical 3D cartoon story short (three.js world, or free AI clips with FLUX.1-schnell + Wan 2.2 on Hugging Face), from trending true-story topic to script, free UK voice, three.js/Remotion world, original score and SFX, sticker captions, 2K render, cover, and YouTube upload into the Shorts playlist with a subscribe link.
 ---
 
 # 3DVID: cartoon 3D story shorts, topic to YouTube
@@ -74,6 +74,24 @@ Where things live:
   - Pixel parameters scale with height / 1920.
 
 Look targets and readability traps are listed under "Look rules" below.
+
+### 4b. AI clips mode (optional, free): FLUX.1-schnell + Wan 2.2
+Use it when the user asks for AI-generated footage instead of the three.js world, or to mix both. Everything else (script, voice, sound, captions, render checks, cover, upload) stays the same.
+- **Models (free, open source, on free Hugging Face Spaces):** FLUX.1-schnell draws each shot's first frame. Wan 2.2 image-to-video animates it. Don't spend OpenArt, Higgsfield or vidIQ credits without asking.
+- **Where it runs:** on a machine that can reach huggingface.co (the render PC via Remote Control). Some cloud sandboxes block it. An optional free `HF_TOKEN` (the user's own, kept as an environment variable, never written in files) raises the ZeroGPU quota.
+- **Look (the OpenArt sample style):** 9:16 clips of about 5 s, one subject and one camera move per shot, cinematic warm light, calm uncluttered background, no text in the frame. Prompt pattern: "Cinematic vertical shot of <subject> <action> at <setting/time>, <light>, camera <move>, smooth motion, vibrant saturated colors, shallow depth of field, high detail, <mood>. No text, no logos." Repeat the same character description in every shot.
+
+Steps:
+1. Write `shots.txt` from the approved script, one shot per narration line: `id | prompt | motion`. A 60-70 s short needs about 12-14 shots.
+2. `python scripts/aiclips/make_clips.py frames shots.txt out/` makes 720x1280 first frames and `out/frames_contact.jpg`. **Show the user the contact sheet before animating.** Redo weak shots with `--force` after changing their prompt or `--seed`.
+3. `python scripts/aiclips/make_clips.py animate shots.txt out/` makes `out/clips/shotNN.mp4` (about 5 s each). Use `--only 3,7` to redo shots.
+4. Write `cuts.txt` (`NN seconds` per shot, from the line starts in `voice/lines.json`), then `bash scripts/aiclips/assemble.sh out/clips cuts.txt out/picture.mp4`. It trims or holds each clip to its cut and upscales to 1440x2560 at 30 fps.
+5. Burn the sticker captions and SOURCE tag over `picture.mp4` (step 7), mux the mix (step 8), then cover and upload as usual.
+
+Gotchas:
+- Wan drifts from the first frame after about 3 s. Keep the motion simple and cut early if a face or shape melts.
+- FLUX writes garbled text, so always add "No text, no logos" and put the real words in the captions.
+- Free Spaces queue, hit quota and rename endpoints. The script reads `view_api()` and fills parameters by name; if a Space is gone, pass another with `--flux-space` / `--wan-space`.
 
 ### 5. Look checks
 Render stills at half scale:
@@ -172,4 +190,5 @@ Notes:
 - `scripts/captions/make_captions.py`
 - `scripts/cover/make_cover.py`
 - `scripts/qa/`: stills, QA and side-by-side tools.
+- `scripts/aiclips/`: AI clips mode (`make_clips.py` for FLUX.1-schnell and Wan 2.2 on Hugging Face, and `assemble.sh`).
 - `examples/molasses/`: script, captions spec and the YouTube description.
