@@ -1,0 +1,21 @@
+{
+  "title": "Winter fox (B-roll test)",
+  "spec": {"width": 720, "height": 1280, "fps": 30, "clip_seconds": 5},
+  "shots": [
+    {
+      "id": "01",
+      "frame_prompt": "Cinematic medium close-up of a red fox with frost on its fur sitting in a snowy pine forest at golden hour, warm rim light, soft haze, vibrant saturated colors, shallow depth of field, high detail, calm and magical. No text, no logos.",
+      "motion_prompt": "The fox turns its head slowly toward the camera and blinks, light snow drifts down, slow dolly-in, smooth motion, shallow depth of field. No text, no logos."
+    },
+    {
+      "id": "02",
+      "frame_prompt": "Wide establishing shot of a frozen mountain lake surrounded by pine trees at sunrise, pink and orange sky reflected on the ice, vibrant saturated colors, shallow depth of field, high detail, peaceful. No text, no logos.",
+      "motion_prompt": "Mist rolls slowly across the ice, the sun rises a little, slow crane up, smooth motion. No text, no logos."
+    },
+    {
+      "id": "03",
+      "frame_prompt": "Low-angle close-up of the red fox's paws pressing into fresh powder snow, backlit by low golden sun, sparkling snow crystals, vibrant saturated colors, shallow depth of field, high detail, playful. No text, no logos.",
+      "motion_prompt": "The fox steps forward through the snow, powder puffs up, camera tracks backward at ground level, smooth motion. No text, no logos."
+    }
+  ]
+}

@@ -1,11 +1,12 @@
 # VideoSkills for YouTube
 
-Two Claude skills that turn a topic into a finished, uploaded YouTube Short:
+Three Claude skills that turn a topic into a finished, uploaded YouTube Short or free AI video clips:
 
 | Skill | What it makes | Download | Setup guide |
 |---|---|---|---|
 | **[3D-VID Skill for YTB Shorts](#3d-vid-skill-for-ytb-shorts)** (`3dvid/`) | True-story cartoon 3D shorts (Remotion + three.js), UK narrator | [3DVID.zip](https://github.com/easswad/VideoSkills_for_Youtube/raw/main/dist/3DVID.zip) | [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md) |
 | **[2D-VID Skill for YTB Shorts](#2d-vid-skill-for-ytb-shorts)** (`2dvid/`) | AI-tool reveals and AI news in comic 2D or 3D (hacker lab / real studio with the tool's real images), 1-2 voices | [2DVID.zip](https://github.com/easswad/VideoSkills_for_Youtube/raw/main/dist/2DVID.zip) | [docs/DEPLOYMENT-2DVID.md](docs/DEPLOYMENT-2DVID.md) |
+| **[FLUX-WAN Clips](#flux-wan-clips)** (`flux-wan-clips/`) | Free AI video clips: FLUX.1-schnell first frame → Wan 2.2 animation on free Hugging Face Spaces, finished to 9:16 720p 5 s and joined with dissolves | [FLUXWAN.zip](https://github.com/easswad/VideoSkills_for_Youtube/raw/main/dist/FLUXWAN.zip) | [docs/DEPLOYMENT-FLUXWAN.md](docs/DEPLOYMENT-FLUXWAN.md) |
 
 ---
 
@@ -212,3 +213,45 @@ Node.js 22+, ffmpeg, Chrome/Chromium, Python 3.10+ (faceless-shorts venv: numpy,
 - 2D-VID kit, scripts, examples and workflow: © 2026 easswad, MIT (see `LICENSE`).
 - Requires Anthropic's **faceless-shorts** skill (engine, `capture.mjs`, `voice.py`, `words.py`, `mix.py`), which is **not** included here and keeps its own terms.
 - Kokoro TTS (Apache-2.0) and Whisper (MIT) are downloaded by faceless-shorts setup. Tool logos/screenshots shown in examples belong to their projects and are fetched at build time, not bundled.
+
+---
+
+# FLUX-WAN Clips
+
+> **Setup guide: [docs/DEPLOYMENT-FLUXWAN.md](docs/DEPLOYMENT-FLUXWAN.md)**
+
+**FLUX-WAN Clips** makes short AI video clips with two free open-source models on free Hugging Face hosting. **FLUX.1-schnell** draws the first frame, **Wan 2.2** image-to-video animates it, and ffmpeg finishes each clip to a fixed spec (720x1280, 30 fps, 5 s) and joins clips with 0.3 s dissolves. Prompts follow a cinematic formula that ends with "No text, no logos."
+
+## What you get
+
+| Stage | What the skill does | File |
+|---|---|---|
+| 1. Shot list | One frame prompt + one motion prompt per clip, built with the cinematic formula | `templates/shots.json`, `templates/prompt_formula.md` |
+| 2. First frame | FLUX.1-schnell, 576x1024, 4 steps, per-shot re-roll with a seed | `scripts/gen_frame.py` |
+| 3. Animate | Wan 2.2 I2V (lightning Space), Space id and endpoint configurable, `--list-api` to inspect | `scripts/animate.py` |
+| 4. Finish | Scale/crop to 720x1280, interpolate to 30 fps, exactly 5 s | `scripts/finish_clip.sh` |
+| 5. Join | 0.3 s dissolves between clips | `scripts/join_clips.sh` |
+| 6. Deliver | Description template with the model credit line | `templates/description.txt` |
+
+## Layout
+```
+dist/FLUXWAN.zip            ← ready-to-upload skill zip
+flux-wan-clips/
+├── SKILL.md                ← the workflow Claude follows
+├── scripts/                ← gen_frame.py, animate.py, finish_clip.sh, join_clips.sh
+├── templates/              ← shots.json, prompt_formula.md, description.txt
+└── examples/fox-snow/      ← 3-shot example shot list
+```
+
+## Install
+1. **Claude app:** download [FLUXWAN.zip](https://github.com/easswad/VideoSkills_for_Youtube/raw/main/dist/FLUXWAN.zip) → **Settings → Capabilities → Skills → Upload skill**.
+   **Claude Code:** `cp -r VideoSkills_for_Youtube/flux-wan-clips ~/.claude/skills/flux-wan-clips`
+2. `pip install gradio_client pillow`, install ffmpeg, and set `HF_TOKEN` to a free Hugging Face read token.
+3. Ask: *"Use FLUX-WAN: make three 5-second clips of a winter fox"*.
+
+## Requirements
+Python 3.10+, `gradio_client`, Pillow, ffmpeg. A free Hugging Face account token (ZeroGPU Spaces give anonymous users almost no quota). Network access to huggingface.co.
+
+## Credits and licences
+- FLUX-WAN Clips scripts, templates and workflow: © 2026 easswad, MIT (see `LICENSE`).
+- [FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell) by Black Forest Labs, Apache-2.0. [Wan 2.2](https://github.com/Wan-Video/Wan2.2) by Alibaba (Wan team), Apache-2.0. The Hugging Face Spaces are run by their owners and keep their own terms; nothing from them is bundled here.
