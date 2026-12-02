@@ -30,6 +30,7 @@ for s in shots:
     frame = os.path.join(a.outdir, f'{s["id"]}_frame.png')
     res = client.predict(
         input_image=handle_file(frame),
+        last_image=None,  # required by the default Space; None = no end frame
         prompt=s["motion_prompt"],
         negative_prompt=NEG,
         steps=a.steps,
