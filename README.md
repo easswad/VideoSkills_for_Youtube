@@ -35,6 +35,7 @@ Three Claude skills that turn a topic into a finished, uploaded YouTube Short or
 | 7. On-screen text | Sticker captions (Poppins Black caps, white with a black outline, key words in a slanted yellow box) plus top "SOURCE:" tags | `Captions.tsx` + `make_captions.py` |
 | 8. Render | 1440x2560 H.264 plus mixed audio, with automated QA for black, white, frozen and pop frames and loudness | Remotion CLI, ffmpeg |
 | 9. Cover | 1080x1920 thumbnail in the same sticker style with a "▶ SUBSCRIBE @handle" button, under 2 MB | `make_cover.py` (Pillow) |
+| 4b. AI clips (optional) | Free AI footage instead of, or mixed with, the 3D world: FLUX.1-schnell draws each first frame, Wan 2.2 animates it, then clips are cut to the voice and upscaled to 2K | [FLUX.1-schnell](https://huggingface.co/black-forest-labs/FLUX.1-schnell) + [Wan 2.2](https://huggingface.co/Wan-AI) on free Hugging Face Spaces (`gradio_client`) |
 | 10. Upload | Public upload with title, description, tags and thumbnail, then added to the Shorts playlist | Google Drive for desktop + Zapier (Drive → YouTube) |
 
 ---
@@ -56,7 +57,8 @@ dist/3DVID.zip                 ← ready-to-upload skill zip
 │   ├── voice/                 ← narrate_timed.py (Kokoro narration), align.py (DTW word timings)
 │   ├── captions/              ← make_captions.py (spec + words.json → captions-data.ts)
 │   ├── cover/                 ← make_cover.py (sticker-style cover with subscribe button)
-│   └── qa/                    ← short_qa.py, stills, side-by-side sheets, sandbox merge
+│   ├── qa/                    ← short_qa.py, stills, side-by-side sheets, sandbox merge
+│   └── aiclips/               ← make_clips.py (FLUX.1-schnell + Wan 2.2 on HF), assemble.sh
 └── examples/molasses/         ← SCRIPT.md, captions_spec.txt, youtube_description.txt
 ```
 
@@ -85,6 +87,7 @@ Then ask Claude something like *"Make a 3DVID short about a trending true story"
 | three.js stack | `three@0.169`, `@react-three/fiber@8`, `@react-three/postprocessing@2`, `postprocessing@6` |
 | Python | 3.10+ with `numpy scipy soundfile librosa pillow kokoro-onnx` |
 | ffmpeg | any recent build |
+| AI clips mode (optional) | `pip install gradio_client pillow`, access to huggingface.co, optional free `HF_TOKEN` |
 | Kokoro model files | `kokoro-v1.0.onnx` + `voices-v1.0.bin` (~350 MB) from the [kokoro-onnx releases](https://github.com/thewh1teagle/kokoro-onnx/releases) (`model-files-v1.0`), placed in `$KOKORO_DIR` (default `~/tts`) |
 | Font | Poppins Black (OFL), loaded at render time from Google Fonts. The cover script needs the `.ttf`. |
 | GPU (recommended) | A 2K render takes ~6-7 min on an AMD Radeon 890M laptop at `--concurrency 4`. CPU-only (SwiftShader) takes hours. |
